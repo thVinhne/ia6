@@ -7,6 +7,11 @@ const port = Number(process.env.PORT) || 3001;
 const deskKey = process.env.DESK_KEY;
 const uploadDir = process.env.UPLOAD_DIR || 'uploads';
 
+if (!deskKey) {
+  console.error('DESK_KEY is missing or empty: set it in the environment to start the server.');
+  process.exit(1);
+}
+
 const app = createApp({ deskKey, uploadDir });
 app.listen(port, () => {
   console.log(`Lost and found API on http://localhost:${port}`);
