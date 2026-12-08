@@ -1,0 +1,25 @@
+# Self-assessment -- IA#6
+
+Submitted by: 24120157 - Lê Thái Vinh
+
+Total I claim: 100 / 100
+
+| Criterion | Max | I claim | Evidence |
+|---|---|---|---|
+| 1 Your tests are right (pass on a correct server) | 15 | 15 | 86 tests in `test/*.test.js`, every one named `R1`..`R13` (counts per rule: R1 5, R2 7, R3 2, R4 5, R5 2, R6 9, R7 12, R8 2, R9 13, R10 6, R11 10, R12 10, R13 3); no `skip`, `only` or `todo`. They pass 86/86 on my server (`npm test`) and on a second, separate reference server I wrote only from R1-R13 in a scratch copy. |
+| 2 Your tests catch broken servers | 25 | 25 | Scratch copy outside the repo, 47 copies of a correct server in two rounds, each with one rule broken, over all of R1-R13: every one made at least one test fail (`AI-LOG.md`, entry "checking the tests against a correct server and broken ones"). First round, 21 copies (list not reversed, status filter ignored, empty `?status=` accepted, 404 before 401 on PATCH, no trim, only the first invalid field reported, id reused after DELETE, PATCH applies valid fields of an invalid request, DELETE keeps the file, MIME type trusted, no `nosniff`, limit 262,143, old photo kept on replace, HTML error page for bad JSON, POST accepts `id`/`status`, file stored before the key check, JPEG checked on two bytes, client file name in the stored name, PATCH accepts `photo`/`id`, second DELETE answers 204, server starts without `DESK_KEY`). Second round, 26 copies for the rules the first left out (extra key next to `error`, `fields` on a non-VALIDATION error, an eighth item field, `createdAt` as a number, an unknown id answering 200, a "deleted" item still served, 404 checked after the file, 413 turned into 400 or 500, a refused file stored anyway, two files accepted, HTML 404 under `/api`, `?status=WAITING` accepted, `UPLOAD_DIR` not created, and others). The thinnest spots, caught by one test only: a file in another field, the HTML 404, `?status=WAITING`, an empty PATCH body, a list that needs the key, `UPLOAD_DIR` not created |
+| 3 Your server follows the brief | 20 | 20 | `npm test` on the last commit: `tests 86`, `pass 86`, `fail 0`, `skipped 0`, `todo 0`. By hand with `curl` and a script (`AI-LOG.md`, the entries on implementing `src/` and on the curl exploration): default port 3001 and default `uploads/` created, bodies that are not objects, `?status` twice, a 200 KB JSON body (`413`), `curl -F` uploads (real PNG `200`, HTML declared `image/png` `400`, wrong field `400`, no key `401`, `../../evil.jpg` stored under a generated name), `DELETE` removes the photo file. `src/data.js` and `package.json` unchanged: `git diff ba487ae -- tools test/helpers.js test/fixtures src/data.js package.json` prints nothing. |
+| 4 Tests first, code second | 20 | 20 | `git log --reverse --format="%h %s" --name-only`: `ba487ae starter`, then `276ee56 tests: R1-R13, 86 tests, red on the starter` (only files of `test/`), then `9305184` AI-LOG, `86583c5` PROMPT.md, and only then `756ac2e feat: implement ...` (first change of `src/`). `git tag` prints `tests` (on `276ee56`). On the tag: `ℹ pass 0`, `ℹ fail 86`, every failure an `AssertionError`, none a crash. `node tools/tests-unchanged.mjs`: `0 FAIL line(s)`, 13 of 13 files of `test/` unchanged. No test of the tag changed after it. |
+| 5 PROMPT.md | 10 | 10 | `PROMPT.md`, Request 1 (commit `86583c5`, before the code of `756ac2e`): `test/` named as the specification with "the tests win"; `test/`, `tools/`, `src/data.js`, `package.json` and new dependencies listed as untouchable; "STOP and tell me" if a test looks wrong; done = `fail 0`, `skipped 0`, `todo 0` and `0 FAIL line(s)`. One request was needed, since it passed everything. |
+| 6 AI-LOG.md | 10 | 10 | `AI-LOG.md`, one entry for each time an assistant did part of the work, in the order it happened: planning the work, drafting the tests (the prompt word for word; the five assertions the assistant removed, each with the rule that showed it asked for more than the brief), checking the tests on a correct server and on 47 broken ones, implementing `src/` (matches `PROMPT.md`, commit `86583c5`, and `756ac2e`), the curl exploration, and this report. Where nothing was wrong the entry says what was run. The model of the implementation session was not recorded and the log says so. |
+
+## What I did not manage
+
+- No test for `500 INTERNAL` (R13): the brief gives a client no way to cause it, so a test would rely on more than R1-R13.
+- `GET /uploads/%E0%A4%A` and `GET /uploads/..%2Fpackage.json` answer `500 INTERNAL` instead of a 400/404. No rule covers these paths and I chose not to ask for a fix.
+- The reference server and the 47 broken copies were written by the same assistant that wrote the tests, so a misreading of the brief could be shared by both. I could not run the 13 hidden copies of the marking.
+- The tag `tests` was added to the tests commit after the commit was made, not at the same moment.
+
+## What I would do differently
+
+Write the `AI-LOG.md` entry for the tests at the moment of the tag
